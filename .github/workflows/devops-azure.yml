@@ -3,7 +3,7 @@ name: MovieMatch Azure CI-CD
 on:
   push:
     branches:
-      - feature/azure-infra
+      - main
   workflow_dispatch:
 
 permissions:

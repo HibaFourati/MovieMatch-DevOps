@@ -73,7 +73,7 @@ une région autorisée par l'abonnement Azure for Students.
 ## 5. Pipeline CI/CD
 
 La pipeline GitHub Actions se déclenche automatiquement
-lors d'un push sur la branche `feature/azure-infra`.
+lors d'un push sur la branche `main`.
 
 ### Intégration continue (CI)
 
@@ -139,7 +139,7 @@ permet de démontrer le fonctionnement de la pipeline.
 
 - Frontend : https://stmoviematchdevc9ca.z55.web.core.windows.net/
 - API : https://app-moviematch-dev-api.azurewebsites.net/docs
-- Pipeline : https://github.com/HibaFourati/MovieMatch/actions
+- Pipeline : https://github.com/HibaFourati/MovieMatch-DevOps/actions
 
 Projet réalisé dans le cadre du module DevOps CI/CD & IaC
 du Mastère Intelligence Artificielle et Big Data à l'ESGI.
