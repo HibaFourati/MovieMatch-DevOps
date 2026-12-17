@@ -13,15 +13,11 @@ class MovieRecommender:
         self.movies = pd.read_csv(movies_file)
         self.ratings = pd.read_csv(ratings_file)
 
-        self.movies["genre_list"] = self.movies["genres"].apply(
-            lambda genres: genres.split("|")
-        )
+        self.movies["genre_list"] = self.movies["genres"].apply(lambda genres: genres.split("|"))
 
         self.genre_encoder = MultiLabelBinarizer()
 
-        self.genre_matrix = self.genre_encoder.fit_transform(
-            self.movies["genre_list"]
-        )
+        self.genre_matrix = self.genre_encoder.fit_transform(self.movies["genre_list"])
 
         self._add_rating_statistics()
 
@@ -42,13 +38,9 @@ class MovieRecommender:
             how="left",
         )
 
-        self.movies["rating_mean"] = (
-            self.movies["rating_mean"].fillna(global_mean)
-        )
+        self.movies["rating_mean"] = self.movies["rating_mean"].fillna(global_mean)
 
-        self.movies["rating_count"] = (
-            self.movies["rating_count"].fillna(0)
-        )
+        self.movies["rating_count"] = self.movies["rating_count"].fillna(0)
 
         # Moyenne pondérée : évite de favoriser un film ayant peu de notes
         minimum_votes = 10
@@ -57,9 +49,8 @@ class MovieRecommender:
         vote_average = self.movies["rating_mean"]
 
         self.movies["weighted_rating"] = (
-            (vote_count / (vote_count + minimum_votes)) * vote_average
-            + (minimum_votes / (vote_count + minimum_votes)) * global_mean
-        )
+            vote_count / (vote_count + minimum_votes)
+        ) * vote_average + (minimum_votes / (vote_count + minimum_votes)) * global_mean
 
     def available_genres(self) -> list[str]:
         """Retourne la liste des genres disponibles."""
@@ -81,14 +72,9 @@ class MovieRecommender:
         unknown_genres = set(preferred_genres) - available
 
         if unknown_genres:
-            raise ValueError(
-                "Genres inconnus : "
-                + ", ".join(sorted(unknown_genres))
-            )
+            raise ValueError("Genres inconnus : " + ", ".join(sorted(unknown_genres)))
 
-        user_profile = self.genre_encoder.transform(
-            [preferred_genres]
-        )
+        user_profile = self.genre_encoder.transform([preferred_genres])
 
         similarities = cosine_similarity(
             self.genre_matrix,
@@ -113,14 +99,11 @@ class MovieRecommender:
 
         # 70 % goûts, 20 % qualité et 10 % popularité
         results["recommendation_score"] = (
-            results["similarity"] * 0.70
-            + results["quality"] * 0.20
-            + results["popularity"] * 0.10
+            results["similarity"] * 0.70 + results["quality"] * 0.20 + results["popularity"] * 0.10
         )
 
         results = results[
-            (results["similarity"] > 0)
-            & (results["rating_count"] >= minimum_ratings)
+            (results["similarity"] > 0) & (results["rating_count"] >= minimum_ratings)
         ]
 
         results = results.sort_values(
@@ -128,9 +111,7 @@ class MovieRecommender:
             ascending=False,
         ).head(number_of_results)
 
-        results["match_percentage"] = (
-            results["recommendation_score"] * 100
-        ).round(1)
+        results["match_percentage"] = (results["recommendation_score"] * 100).round(1)
 
         return results[
             [

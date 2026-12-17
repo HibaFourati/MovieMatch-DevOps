@@ -1,83 +1,127 @@
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import type { GroupRecommendationResponse } from '../services/movieMatchApi'
-
+import {
+  getMoviePosterUrl,
+  getRoomVoteStatus,
+  submitRoomVote,
+  type GroupRecommendationResponse,
+  type RoomVoteStatus,
+  type StoredRoomSession,
+  type MovieRecommendation,
+} from '../services/movieMatchApi'
 
 const posterColors = ['blue', 'orange', 'green']
-const memberColors = ['purple', 'pink', 'blue']
 
+function readSavedData<T>(key: string): T | null {
+  const saved = sessionStorage.getItem(key)
+
+  if (!saved) return null
+
+  try {
+    return JSON.parse(saved) as T
+  } catch {
+    return null
+  }
+}
 
 function ResultsPage() {
   const navigate = useNavigate()
 
-  const savedResponse = sessionStorage.getItem(
-    'movieMatchRecommendations',
+  const [response] = useState<GroupRecommendationResponse | null>(() =>
+    readSavedData<GroupRecommendationResponse>('movieMatchRecommendations'),
   )
 
-  const response = savedResponse
-    ? (JSON.parse(
-        savedResponse,
-      ) as GroupRecommendationResponse)
-    : null
+  const [session] = useState<StoredRoomSession | null>(() =>
+    readSavedData<StoredRoomSession>('movieMatchRoomSession'),
+  )
+
+  const [voteStatus, setVoteStatus] = useState<RoomVoteStatus | null>(null)
+  const [myVoteMovieId, setMyVoteMovieId] = useState<number | null>(null)
+  const [submittingMovieId, setSubmittingMovieId] = useState<number | null>(null)
+  const [errorMessage, setErrorMessage] = useState('')
 
   const recommendations = response?.recommendations ?? []
-  const bestRecommendation = recommendations[0]
 
-  const memberScores =
-    response?.members.map((memberName, index) => ({
-      name: memberName,
-      score: Number(
-        bestRecommendation?.[`preference_${memberName}`] ?? 0,
-      ),
-      color: memberColors[index % memberColors.length],
-    })) ?? []
+  // Vérifier régulièrement l'avancement des votes.
+  useEffect(() => {
+    if (!session) return
 
-  const chooseMovie = (movieTitle: string) => {
-    sessionStorage.setItem(
-      'movieMatchSelectedMovie',
-      movieTitle,
-    )
+    let cancelled = false
 
-    alert(`${movieTitle} a été ajouté au vote final.`)
+    const refreshVotes = async () => {
+      try {
+        const status = await getRoomVoteStatus(session.roomCode, session.memberToken)
+
+        if (cancelled) return
+
+        setVoteStatus(status)
+
+        if (status.result) {
+          sessionStorage.setItem('movieMatchFinalResult', JSON.stringify(status.result))
+          navigate('/final-choice')
+          return
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setErrorMessage(
+            error instanceof Error ? error.message : 'Impossible de récupérer les votes.',
+          )
+        }
+      }
+    }
+
+    refreshVotes()
+
+    const intervalId = window.setInterval(refreshVotes, 3000)
+
+    return () => {
+      cancelled = true
+      window.clearInterval(intervalId)
+    }
+  }, [session, navigate])
+
+  // Enregistrer le choix du participant dans le backend.
+  const handleVote = async (movie: MovieRecommendation) => {
+    if (!session || voteStatus?.all_voted) return
+
+    setSubmittingMovieId(movie.movieId)
+    setErrorMessage('')
+
+    try {
+      const status = await submitRoomVote(session.roomCode, session.memberToken, movie.movieId)
+
+      setVoteStatus(status)
+      setMyVoteMovieId(movie.movieId)
+
+      if (status.result) {
+        sessionStorage.setItem('movieMatchFinalResult', JSON.stringify(status.result))
+        navigate('/final-choice')
+        return
+      }
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Impossible d’enregistrer ton vote.')
+    } finally {
+      setSubmittingMovieId(null)
+    }
   }
 
-  const startVote = () => {
-    navigate('/final-choice')
-  }
-
-  if (!response || recommendations.length === 0) {
+  if (!response || recommendations.length === 0 || !session) {
     return (
       <main className="results-page">
         <header className="navbar">
-          <button
-            className="logo logo-button"
-            onClick={() => navigate('/')}
-          >
+          <button className="logo logo-button" onClick={() => navigate('/')}>
             <span className="logo-icon">M</span>
             <span>MovieMatch</span>
           </button>
-
-          <span className="step">Résultats</span>
         </header>
 
         <section className="results-container">
-          <div className="results-heading">
-            <p className="eyebrow">RECOMMANDATIONS</p>
-
-            <h1>Aucun résultat disponible</h1>
-
-            <p>
-              Renseigne les préférences du groupe avant de consulter
-              les résultats.
-            </p>
-
-            <button
-              className="primary-button"
-              onClick={() => navigate('/preferences')}
-            >
-              Choisir mes préférences
-            </button>
-          </div>
+          <h1>Résultats indisponibles</h1>
+          <p>Les recommandations ou la session sont introuvables. Rejoins à nouveau ta room.</p>
+          <button className="primary-button" onClick={() => navigate('/')}>
+            Retour à l'accueil
+          </button>
         </section>
       </main>
     )
@@ -86,15 +130,12 @@ function ResultsPage() {
   return (
     <main className="results-page">
       <header className="navbar">
-        <button
-          className="logo logo-button"
-          onClick={() => navigate('/')}
-        >
+        <button className="logo logo-button" onClick={() => navigate('/')}>
           <span className="logo-icon">M</span>
           <span>MovieMatch</span>
         </button>
 
-        <span className="step">Résultats</span>
+        <span className="step">Résultats et votes</span>
       </header>
 
       <section className="results-container">
@@ -103,74 +144,94 @@ function ResultsPage() {
 
           <h1>Vos meilleurs matchs</h1>
 
-          <p>
-            Ces films ont été calculés à partir des préférences du
-            groupe.
-          </p>
+          <p>Choisissez chacun le film que vous préférez parmi les recommandations du groupe.</p>
         </div>
 
         <div className="results-layout">
           <div className="recommendation-list">
             {recommendations.map((movie, index) => {
-              const formattedGenres = movie.genres.replaceAll(
-                '|',
-                ' · ',
-              )
+              const formattedGenres = movie.genres.replaceAll('|', ' · ')
+              const posterUrl = getMoviePosterUrl(movie.poster_path)
+              const hasVotedForMovie = myVoteMovieId === movie.movieId
 
               return (
                 <article
-                  className={`recommendation-card ${
-                    index === 0
-                      ? 'best-recommendation'
-                      : ''
-                  }`}
+                  className={`recommendation-card ${index === 0 ? 'best-recommendation' : ''}`}
                   key={movie.movieId}
                 >
                   <div
                     className={`recommendation-poster poster-${
                       posterColors[index % posterColors.length]
                     }`}
+                    style={
+                      posterUrl
+                        ? {
+                            backgroundImage: `url("${posterUrl}")`,
+                            backgroundSize: 'cover',
+                            backgroundPosition: 'center',
+                          }
+                        : undefined
+                    }
                   >
                     <span className="match-score">
-                      {movie.group_match_percentage} %
+                      Score : {Number(movie.group_match_percentage).toFixed(1)}/100
                     </span>
 
                     <div>
-                      <strong>
-                        {movie.title.toUpperCase()}
-                      </strong>
-
+                      <strong>{movie.title.toUpperCase()}</strong>
                       <span>{formattedGenres}</span>
                     </div>
                   </div>
 
                   <div className="recommendation-content">
-                    <h2>
-                      {index === 0
-                        ? 'Meilleur compromis'
-                        : 'Pourquoi ce film ?'}
-                    </h2>
+                    <h2>{index === 0 ? 'Meilleur classement' : 'Autre recommandation'}</h2>
 
                     <p>
-                      Compatibilité calculée à partir des genres
-                      préférés des membres. Note moyenne :{' '}
-                      {movie.rating_mean.toFixed(1)}/5 sur{' '}
-                      {movie.rating_count} évaluations.
+                      Note moyenne : {movie.rating_mean.toFixed(1)}/5 sur {movie.rating_count}{' '}
+                      évaluations.
                     </p>
 
+                    {movie.overview?.trim() && (
+                      <p className="recommendation-overview">{movie.overview}</p>
+                    )}
+
+                    {movie.member_explanations && (
+                      <div className="movie-explanations">
+                        <h3>Pourquoi ce film pour chacun ?</h3>
+
+                        {response.members.map((memberName) => {
+                          const explanation = movie.member_explanations?.[memberName]
+                          const score = movie[`preference_${memberName}`]
+
+                          if (!explanation) return null
+
+                          return (
+                            <div className="member-explanation" key={memberName}>
+                              <strong>{memberName}</strong>
+
+                              {typeof score === 'number' && (
+                                <span>Compatibilite : {score}/100</span>
+                              )}
+
+                              <p>{explanation.explanation}</p>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    )}
+
                     <button
-                      className={
-                        index === 0
-                          ? 'primary-button'
-                          : 'secondary-button'
-                      }
-                      onClick={() =>
-                        chooseMovie(movie.title)
-                      }
+                      className={hasVotedForMovie ? 'primary-button' : 'secondary-button'}
+                      disabled={submittingMovieId !== null || voteStatus?.all_voted === true}
+                      onClick={() => handleVote(movie)}
                     >
-                      {index === 0
-                        ? 'Choisir'
-                        : 'Ajouter au vote'}
+                      {submittingMovieId === movie.movieId
+                        ? 'Enregistrement…'
+                        : hasVotedForMovie
+                          ? 'Ton vote enregistré'
+                          : myVoteMovieId !== null
+                            ? 'Changer mon vote'
+                            : 'Voter pour ce film'}
                     </button>
                   </div>
                 </article>
@@ -179,48 +240,50 @@ function ResultsPage() {
           </div>
 
           <aside className="compromise-card">
-            <h2>Le compromis</h2>
+            <h2>Vote du groupe</h2>
 
             <p>
-              Notre méthode tient compte de la satisfaction moyenne
-              du groupe et de la personne la moins satisfaite.
+              Chaque participant choisit son film préféré. Le film ayant le plus de voix sera
+              sélectionné.
             </p>
 
             <div className="card-separator" />
 
-            <h3>Compatibilité avec le premier film</h3>
+            <h3>
+              Avancement : {voteStatus?.votes_received ?? 0}/
+              {(voteStatus?.member_count ?? session) ? voteStatus?.member_count : 0} votes
+            </h3>
 
             <div className="member-score-list">
-              {memberScores.map((member) => (
-                <div
-                  className="member-score"
-                  key={member.name}
-                >
+              {voteStatus?.members.map((member) => (
+                <div className="member-score" key={member.id}>
                   <div className="member-score-heading">
                     <span>{member.name}</span>
-                    <strong>{member.score} %</strong>
-                  </div>
-
-                  <div className="member-score-track">
-                    <div
-                      className={`member-score-value score-${member.color}`}
-                      style={{
-                        width: `${member.score}%`,
-                      }}
-                    />
+                    <strong>{member.has_voted ? 'A voté' : 'En attente'}</strong>
                   </div>
                 </div>
               ))}
             </div>
 
-            <button
-              className="primary-button"
-              onClick={startVote}
-            >
-              Lancer le vote
-            </button>
+            {voteStatus?.all_voted && (
+              <p className="analysis-status">
+                Tous les votes sont enregistrés. Le résultat final est prêt !
+              </p>
+            )}
+
+            {myVoteMovieId !== null && !voteStatus?.all_voted && (
+              <p className="analysis-status">
+                Ton vote est enregistré. Tu peux encore le modifier avant la fin du vote.
+              </p>
+            )}
           </aside>
         </div>
+
+        {errorMessage && (
+          <p role="alert" className="loading-description">
+            {errorMessage}
+          </p>
+        )}
       </section>
     </main>
   )

@@ -46,28 +46,15 @@ jobs:
           unzip -jo /tmp/movielens.zip '*/movies.csv' '*/ratings.csv' -d data/raw
 
       - name: Test recommendation engine
-        run: python -m backend.test_recommender
+        run: python -m backend.demonstration_recommender
 
       - name: Test group recommendations
-        run: python -m backend.test_group_recommender
+        run: python -m backend.demonstration_group_recommender
 
-      - name: Verify recommendation API
+      - name: Run backend tests
         run: |
-          python - <<'PY'
-          from backend.api import GroupRecommendationRequest, recommend_for_group
-
-          request = GroupRecommendationRequest(
-              members=[
-                  {"name": "Hiba", "preferred_genres": ["Action"]},
-                  {"name": "Sarah", "preferred_genres": ["Comedy"]}
-              ],
-              number_of_results=3
-          )
-
-          result = recommend_for_group(request)
-          assert len(result["recommendations"]) == 3
-          print("API test passed")
-          PY
+          python -m pip install pytest
+          python -m pytest -q backend/tests
 
       - name: Azure Login
         uses: azure/login@v2
@@ -113,11 +100,12 @@ jobs:
           with ZipFile("/tmp/moviematch-api.zip", "w", ZIP_DEFLATED) as archive:
               archive.write("backend/requirements.txt", "requirements.txt")
 
-              for filename in ("__init__.py", "api.py", "group_recommender.py", "recommender.py"):
+              for filename in ("__init__.py", "api.py", "group_recommender.py", "recommender.py", "room_store.py"):
                   archive.write(f"backend/{filename}")
 
               for filename in ("movies.csv", "ratings.csv"):
                   archive.write(f"data/raw/{filename}")
+              archive.write("data/processed/movies_enriched_with_synopsis.csv")
           PY
 
       - name: Deploy backend to Azure
@@ -146,7 +134,7 @@ jobs:
 
       - name: Build frontend
         working-directory: frontend
-        run: VITE_API_URL="$API_URL" npm run build
+        run: VITE_API_BASE_URL="$API_URL" npm run build
 
       - name: Deploy frontend to Azure
         run: |

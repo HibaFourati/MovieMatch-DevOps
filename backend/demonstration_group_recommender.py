@@ -3,7 +3,6 @@ from pathlib import Path
 from backend.group_recommender import GroupMovieRecommender
 from backend.recommender import MovieRecommender
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = PROJECT_ROOT / "data" / "raw"
 
@@ -14,9 +13,7 @@ def main() -> None:
         ratings_file=DATA_DIR / "ratings.csv",
     )
 
-    group_recommender = GroupMovieRecommender(
-        recommender=individual_recommender
-    )
+    group_recommender = GroupMovieRecommender(recommender=individual_recommender)
 
     members = {
         "Hiba": [

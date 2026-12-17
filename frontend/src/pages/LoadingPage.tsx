@@ -19,14 +19,10 @@ function LoadingPage() {
 
     const loadRecommendations = async () => {
       try {
-        const savedGenres = sessionStorage.getItem(
-          'movieMatchUserGenres',
-        )
+        const savedGenres = sessionStorage.getItem('movieMatchUserGenres')
 
         if (!savedGenres) {
-          throw new Error(
-            'Aucune préférence enregistrée. Recommence la sélection.',
-          )
+          throw new Error('Aucune préférence enregistrée. Recommence la sélection.')
         }
 
         const hibaGenres = JSON.parse(savedGenres) as string[]
@@ -39,19 +35,11 @@ function LoadingPage() {
             },
             {
               name: 'Dyhia',
-              preferred_genres: [
-                'Comedy',
-                'Romance',
-                'Thriller',
-              ],
+              preferred_genres: ['Comedy', 'Romance', 'Thriller'],
             },
             {
               name: 'Fatou',
-              preferred_genres: [
-                'Action',
-                'Sci-Fi',
-                'Adventure',
-              ],
+              preferred_genres: ['Action', 'Sci-Fi', 'Adventure'],
             },
           ],
           3,
@@ -61,10 +49,7 @@ function LoadingPage() {
           return
         }
 
-        sessionStorage.setItem(
-          'movieMatchRecommendations',
-          JSON.stringify(response),
-        )
+        sessionStorage.setItem('movieMatchRecommendations', JSON.stringify(response))
 
         navigationTimer = window.setTimeout(() => {
           navigate('/results')
@@ -74,10 +59,7 @@ function LoadingPage() {
           return
         }
 
-        const message =
-          error instanceof Error
-            ? error.message
-            : 'Une erreur inconnue est survenue.'
+        const message = error instanceof Error ? error.message : 'Une erreur inconnue est survenue.'
 
         setErrorMessage(message)
       }
@@ -97,10 +79,7 @@ function LoadingPage() {
   return (
     <main className="loading-page">
       <header className="navbar">
-        <button
-          className="logo logo-button"
-          onClick={() => navigate('/')}
-        >
+        <button className="logo logo-button" onClick={() => navigate('/')}>
           <span className="logo-icon">M</span>
           <span>MovieMatch</span>
         </button>
@@ -112,9 +91,7 @@ function LoadingPage() {
         <p className="eyebrow">RECOMMANDATION DE GROUPE</p>
 
         <h1>
-          {errorMessage
-            ? 'Impossible de calculer les recommandations'
-            : 'On cherche votre match…'}
+          {errorMessage ? 'Impossible de calculer les recommandations' : 'On cherche votre match…'}
         </h1>
 
         <p className="loading-description">
@@ -133,32 +110,20 @@ function LoadingPage() {
 
             <div className="loading-members">
               {members.map((member) => (
-                <div
-                  className="loading-member"
-                  key={member.name}
-                >
-                  <span
-                    className={`avatar avatar-${member.color}`}
-                  >
-                    {member.initial}
-                  </span>
+                <div className="loading-member" key={member.name}>
+                  <span className={`avatar avatar-${member.color}`}>{member.initial}</span>
 
                   <span>{member.name}</span>
                 </div>
               ))}
             </div>
 
-            <p className="analysis-status">
-              Préférences en cours d’analyse
-            </p>
+            <p className="analysis-status">Préférences en cours d’analyse</p>
           </>
         )}
 
         {errorMessage && (
-          <button
-            className="primary-button"
-            onClick={() => navigate('/preferences')}
-          >
+          <button className="primary-button" onClick={() => navigate('/preferences')}>
             Revenir aux préférences
           </button>
         )}

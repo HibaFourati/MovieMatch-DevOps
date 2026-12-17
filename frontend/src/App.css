@@ -28,8 +28,7 @@ button {
   color: var(--white);
   background:
     radial-gradient(circle at 10% 20%, rgba(139, 92, 246, 0.18), transparent 25%),
-    radial-gradient(circle at 90% 80%, rgba(236, 72, 153, 0.14), transparent 25%),
-    var(--background);
+    radial-gradient(circle at 90% 80%, rgba(236, 72, 153, 0.14), transparent 25%), var(--background);
 }
 
 .home::before {
@@ -228,19 +227,28 @@ button {
 .movie-card-blue {
   top: 10px;
   left: 40px;
-  background: linear-gradient(135deg, #4f46e5, #06b6d4);
+  background-image: url('https://image.tmdb.org/t/p/w500/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg');
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
 }
 
 .movie-card-orange {
   top: 100px;
   right: 5px;
-  background: linear-gradient(135deg, #db2777, #f59e0b);
+  background-image: url('https://image.tmdb.org/t/p/w500/oU7Oq2kFAAlGqbU4VoAE36g4hoI.jpg');
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
 }
 
 .movie-card-green {
   top: 355px;
   left: 95px;
-  background: linear-gradient(135deg, #047857, #172033);
+  background-image: url('https://image.tmdb.org/t/p/w500/6FfCtAuVAW8XJjZ7eWeLibRLWTw.jpg');
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
 }
 
 .showcase-text {
@@ -313,8 +321,7 @@ button {
   min-height: 100vh;
   color: var(--white);
   background:
-    radial-gradient(circle at 85% 15%, rgba(139, 92, 246, 0.14), transparent 28%),
-    var(--background);
+    radial-gradient(circle at 85% 15%, rgba(139, 92, 246, 0.14), transparent 28%), var(--background);
 }
 
 .room-page::before {
@@ -363,13 +370,7 @@ button {
   padding: 38px;
   border: 1px solid var(--border);
   border-radius: 26px;
-  background:
-    linear-gradient(
-      145deg,
-      rgba(255, 255, 255, 0.025),
-      transparent
-    ),
-    var(--panel);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.025), transparent), var(--panel);
   box-shadow: 0 25px 70px rgba(0, 0, 0, 0.2);
 }
 
@@ -552,8 +553,7 @@ button {
   min-height: 100vh;
   color: var(--white);
   background:
-    radial-gradient(circle at 80% 35%, rgba(139, 92, 246, 0.12), transparent 30%),
-    var(--background);
+    radial-gradient(circle at 80% 35%, rgba(139, 92, 246, 0.12), transparent 30%), var(--background);
 }
 
 .preferences-page::before {
@@ -579,6 +579,42 @@ button {
   margin: 0;
   color: var(--muted);
   font-size: 16px;
+}
+/* Description libre des préférences cinématographiques */
+.preference-description {
+  display: block;
+  width: 100%;
+  min-height: 150px;
+  margin-top: 15px;
+  padding: 18px;
+  box-sizing: border-box;
+
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.04);
+
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 14px;
+
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.6;
+
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.preference-description::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.preference-description:focus {
+  border-color: var(--purple);
+}
+
+.preference-description:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .genre-list {
@@ -791,8 +827,7 @@ button {
   color: var(--white);
   background:
     radial-gradient(circle at 50% 45%, rgba(139, 92, 246, 0.22), transparent 28%),
-    radial-gradient(circle at 65% 55%, rgba(236, 72, 153, 0.14), transparent 25%),
-    var(--background);
+    radial-gradient(circle at 65% 55%, rgba(236, 72, 153, 0.14), transparent 25%), var(--background);
 }
 
 .loading-page::before {
@@ -835,11 +870,7 @@ button {
   border-radius: 50%;
   background:
     radial-gradient(circle, var(--panel) 58%, transparent 60%),
-    conic-gradient(
-      var(--purple) 0deg,
-      var(--pink) 313deg,
-      var(--panel-light) 313deg
-    );
+    conic-gradient(var(--purple) 0deg, var(--pink) 313deg, var(--panel-light) 313deg);
   box-shadow: 0 0 70px rgba(139, 92, 246, 0.22);
   animation: loader-pulse 1.4s ease-in-out infinite;
 }
@@ -906,8 +937,7 @@ button {
   min-height: 100vh;
   color: var(--white);
   background:
-    radial-gradient(circle at 85% 20%, rgba(139, 92, 246, 0.11), transparent 30%),
-    var(--background);
+    radial-gradient(circle at 85% 20%, rgba(139, 92, 246, 0.11), transparent 30%), var(--background);
 }
 
 .results-page::before {
@@ -1160,8 +1190,7 @@ button {
   min-height: 100vh;
   color: var(--white);
   background:
-    radial-gradient(circle at 85% 25%, rgba(139, 92, 246, 0.14), transparent 28%),
-    var(--background);
+    radial-gradient(circle at 85% 25%, rgba(139, 92, 246, 0.14), transparent 28%), var(--background);
 }
 
 .final-page::before {
@@ -1364,4 +1393,53 @@ button {
   .evening-summary {
     padding: 25px;
   }
+}
+
+.recommendation-overview {
+  margin: 14px 0 20px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* Explainable recommendations */
+
+.movie-explanations {
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px solid rgba(139, 92, 246, 0.25);
+  border-radius: 12px;
+  background: rgba(139, 92, 246, 0.06);
+}
+
+.movie-explanations h3 {
+  font-size: 15px;
+  margin: 0 0 12px;
+}
+
+.member-explanation {
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+}
+
+.member-explanation:last-child {
+  border-bottom: none;
+}
+
+.member-explanation strong {
+  display: block;
+  font-size: 14px;
+}
+
+.member-explanation span {
+  display: block;
+  color: #a78bfa;
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.member-explanation p {
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 5px 0 0;
 }
