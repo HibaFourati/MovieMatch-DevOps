@@ -18,7 +18,7 @@ resource "azurerm_linux_web_app" "api" {
   }
 
   site_config {
-    always_on        = false
+    always_on        = true
     app_command_line = "python -m uvicorn backend.api:app --host 0.0.0.0 --port 8000"
 
     application_stack {
